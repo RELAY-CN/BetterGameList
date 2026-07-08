@@ -96,8 +96,9 @@ https://list.rw.der.kim/masterserver/1.4/server_api.php?granularity=5
 - `action=add`：玩家创建房间，写入 `room_buffer`。
 - `action=update`：玩家更新房间，更新 `room_buffer`，不会立即进公开表。
 - `action=remove`：按 `id + private_token` 删除房间。
-- `action=get`：客户端加入房间时获取真实连接 IP/端口。
+- `action=get`：客户端加入房间时获取真实连接 IP/端口；挑战码错误返回 `ERROR_WRONG_C`，缺密码返回 `ERROR_MISSING_PASSWORD`。
 - `action=self_info`：返回当前请求 IP 和端口开放状态。
+- `action=error_report`：接收官方客户端错误上报并返回确认。
 
 客户端 `action=get` 返回格式必须保持：
 
