@@ -25,6 +25,7 @@
     <meta property="og:url" content="https://list.rw.der.kim/">
     <style>
         :root {
+            color-scheme: dark;
             --bg-deep: #121916;
             --bg: #1a2420;
             --bg-lift: #24302b;
@@ -54,6 +55,23 @@
             border: 0;
         }
 
+        .skip-link {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            padding: 10px 14px;
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            background: var(--bg-deep);
+            color: var(--text);
+            font-weight: 600;
+            transform: translateY(-160%);
+            transition: transform 0.2s ease;
+        }
+
+        .skip-link:focus { transform: translateY(0); }
+
         html {
             scroll-behavior: smooth;
             scroll-padding-top: 88px;
@@ -61,7 +79,11 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .hero-brand, .hero-lead, .hero-actions { animation: none !important; }
+            .hero-brand,
+            .hero-lead,
+            .hero-actions,
+            .hero::after { animation: none !important; }
+            .skip-link, a, button { transition: none !important; }
         }
 
         body {
@@ -75,6 +97,7 @@
                 linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 38%, #15201c 100%);
             background-attachment: fixed;
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         body::before {
@@ -97,6 +120,12 @@
         }
 
         a:hover { color: #dfc49a; text-decoration: underline; }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
 
         code, pre {
             font-family: var(--font-mono);
@@ -154,6 +183,9 @@
         }
 
         .nav-links a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
             color: var(--muted);
             text-decoration: none;
         }
@@ -380,7 +412,7 @@
         }
 
         .copy-button {
-            min-height: 38px;
+            min-height: 44px;
             padding: 0 14px;
             border: 1px solid var(--line-strong);
             border-radius: 4px;
@@ -438,6 +470,8 @@
         }
 
         @media (max-width: 720px) {
+            body { background-attachment: scroll; }
+            body::before { display: none; }
             .container { width: min(var(--max-width), calc(100% - 24px)); }
             .site-header { position: static; }
             .nav {
@@ -464,13 +498,14 @@
             .endpoint-actions .button,
             .endpoint-actions .copy-button {
                 width: auto;
-                min-height: 34px;
+                min-height: 44px;
             }
             .endpoint-actions { flex-direction: row; }
         }
     </style>
 </head>
-<body>
+<body id="top">
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
     <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
     <header class="site-header">
         <div class="container nav">
@@ -485,7 +520,7 @@
         </div>
     </header>
 
-    <main id="top">
+    <main id="main-content" tabindex="-1">
         <section class="hero">
             <div class="container">
                 <h1 class="hero-brand">Better<em>Game</em>List</h1>
@@ -699,19 +734,22 @@ https://gs4.corrodinggames.net/masterserver/1.4/interface</code></pre>
             const restore = () => {
                 button.textContent = button.dataset.originalText;
             };
+            let fallbackInput = null;
             try {
                 if (navigator.clipboard && window.isSecureContext) {
                     await navigator.clipboard.writeText(text);
                 } else {
-                    const input = document.createElement("textarea");
-                    input.value = text;
-                    input.setAttribute("readonly", "");
-                    input.style.position = "absolute";
-                    input.style.left = "-9999px";
-                    document.body.appendChild(input);
-                    input.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(input);
+                    fallbackInput = document.createElement("textarea");
+                    fallbackInput.value = text;
+                    fallbackInput.setAttribute("readonly", "");
+                    fallbackInput.style.position = "absolute";
+                    fallbackInput.style.left = "-9999px";
+                    document.body.appendChild(fallbackInput);
+                    fallbackInput.select();
+                    const copied = document.execCommand("copy");
+                    if (!copied) {
+                        throw new Error("当前浏览器未允许复制");
+                    }
                 }
                 button.textContent = "已复制";
                 announce("已复制：" + (button.dataset.originalText || ""));
@@ -727,6 +765,11 @@ https://gs4.corrodinggames.net/masterserver/1.4/interface</code></pre>
                     window.clearTimeout(Number(button.dataset.resetTimer));
                 }
                 button.dataset.resetTimer = String(window.setTimeout(restore, 1400));
+            } finally {
+                if (fallbackInput) {
+                    fallbackInput.remove();
+                    button.focus({ preventScroll: true });
+                }
             }
         }
 
