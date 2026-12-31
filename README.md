@@ -1,6 +1,6 @@
 # 更好的游戏列表 / BetterGameList
 
-通过 RELAY-CN 自有资源，在保障 RELAY-CN 稳定运行的同时，面向大众提供反广告游戏列表。
+处团队资金, 维护考量, 不再支持此项目, 故归档  
 
 本项目兼容原版《铁锈战争》`masterserver/1.4/interface` API 逻辑，并在内部审核环节引入 AI API 过滤能力。设计上可继续接入 IronCore 启发式扫描机制，用于对新出现的房间做更实时的补充防护。
 
@@ -29,14 +29,14 @@ AI 审核词库将公开并持续迭代优化。
 反广告 API 与原版 MasterServer API 保持一致，可直接作为主列表源接入：
 
 ```text
-https://list.rw.der.kim/masterserver/1.4/interface
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/interface
 ```
 
 推荐将反广告 API 作为主 API，在不可用时回退官方 API：
 
 ```text
 主 API：
-https://list.rw.der.kim/masterserver/1.4/interface
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/interface
 
 官方 API：
 https://gs1.corrodinggames.com/masterserver/1.4/interface
@@ -46,7 +46,7 @@ https://gs4.corrodinggames.net/masterserver/1.4/interface
 客户端请求参数不需要改，仍然使用原版参数：
 
 ```text
-https://list.rw.der.kim/masterserver/1.4/interface?action=list&game_version=176&game_version_beta=false
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/interface?action=list&game_version=176&game_version_beta=false
 ```
 
 推荐回退逻辑：
@@ -59,7 +59,7 @@ https://list.rw.der.kim/masterserver/1.4/interface?action=list&game_version=176&
 
 如果客户端不便实现回退逻辑，也可以额外接入一个 `AD Server` 列表接口，用于获取广告房间列表：
 ```text
-https://list.rw.der.kim/masterserver/1.4/adinterface?action=list
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/adinterface?action=list
 ```
 
 该接口当前只支持 `action=list`。
@@ -71,13 +71,13 @@ https://list.rw.der.kim/masterserver/1.4/adinterface?action=list
 可通过状态页查看最近 24 小时的上游拉取、官方房间、广告过滤与正常放行趋势：
 
 ```text
-https://list.rw.der.kim/masterserver/1.4/server
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/server
 ```
 
 状态页前端会按需请求 JSON 数据接口，避免 24 小时数据量变大时把所有统计直接塞进 HTML：
 
 ```text
-https://list.rw.der.kim/masterserver/1.4/server_api.php?granularity=5
+https://[项目已被放弃, 停止对外服务]/masterserver/1.4/server_api.php?granularity=5
 ```
 
 `granularity` 支持 `1`、`5`、`10`，分别表示每次、每 5 次、每 10 次同步为一个趋势点。
